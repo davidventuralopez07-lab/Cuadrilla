@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Cuadrilla"/>
+<meta name="theme-color" content="#1a9e6d"/>
+<meta name="description" content="Gestor inteligente de gastos para fiestas, peñas, viajes y cuadrillas"/>
+<title>Cuadrilla — Gastos Grupales</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json"/>
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" href="icons/icon-152x152.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png"/>
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png"/>
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png"/>
+
+<!-- Apple Splash Screens -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+
+<!-- Fonts & Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+
+<style>
+:root {
+  --green-50: #e8faf2; --green-100: #b8f0d8; --green-400: #2dba84;
+  --green-500: #1a9e6d; --green-600: #147a54; --green-900: #0a3325;
+  --sand-50: #faf8f4; --sand-100: #f0ede4; --sand-200: #e0dbd0;
+  --sand-400: #b8b09e; --sand-600: #7a7264; --sand-900: #1e1c18;
+  --red-50: #fff1f0; --red-400: #f05040; --red-600: #c0392b;
+  --amber-50: #fff8e6; --amber-400: #f0a030; --amber-600: #b87a10;
+  --blue-50: #f0f4ff; --blue-400: #4a7cf8; --blue-600: #2255d4;
+  --radius: 14px; --radius-sm: 8px; --radius-pill: 100px;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07),0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 32px rgba(0,0,0,0.12),0 2px 8px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 48px rgba(0,0,0,0.16),0 4px 16px rgba(0,0,0,0.08);
+  --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;height:100%;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--sand-50);
+  color:var(--sand-900);
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+
+/* ── LAYOUT ── */
+.app-shell{
+  display:flex;height:100vh;height:100dvh;
+  padding-top:var(--safe-top);
+  padding-left:var(--safe-left);
+  padding-right:var(--safe-right);
+}
+
+/* ── SIDEBAR (desktop) ── */
+.sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--sand-900);
+  display:flex;flex-direction:column;
+  position:relative;z-index:10;
+  overflow-y:auto;
+}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+
+/* ── SIDEBAR CONTENT ── */
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.logo-mark{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:var(--green-400);display:flex;align-items:center;justify-content:center;}
+.logo-icon i{font-size:20px;color:white;}
+.logo-label{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;color:white;}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:1px;}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+.nav-section-label{font-size:10px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.28);text-transform:uppercase;padding:0 10px;margin:14px 0 5px;}
+.nav-section-label:first-child{margin-top:0;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;cursor:pointer;color:rgba(255,255,255,0.5);font-size:13.5px;transition:all var(--transition);margin-bottom:1px;}
+.nav-item i{font-size:17px;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
+.nav-item.active{background:rgba(45,186,132,0.18);color:var(--green-400);font-weight:500;}
+.nav-badge{margin-left:auto;background:var(--green-400);color:white;font-size:10px;font-weight:600;padding:2px 6px;border-radius:100px;}
+.sidebar-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,0.07);}
+.user-pill{display:flex;align-items:center;gap:9px;cursor:pointer;padding:5px 6px;border-radius:10px;transition:background var(--transition);}
+.user-pill:hover{background:rgba(255,255,255,0.07);}
+.user-av{width:30px;height:30px;border-radius:50%;background:var(--green-500);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;flex-shrink:0;}
+.user-name{font-size:12.5px;color:white;font-weight:500;}
+.user-role{font-size:10.5px;color:rgba(255,255,255,0.35);}
+
+/* ── TOPBAR ── */
+.topbar{
+  background:white;border-bottom:1px solid var(--sand-200);
+  padding:0 24px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:20;flex-shrink:0;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--sand-900);letter-spacing:-0.3px;}
+.topbar-sub{font-size:12px;color:var(--sand-400);}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--sand-200);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sand-600);transition:all var(--transition);position:relative;}
+.icon-btn:hover{background:var(--sand-100);}
+.icon-btn i{font-size:17px;}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--red-400);position:absolute;top:5px;right:5px;border:1.5px solid white;}
+.btn-primary{display:flex;align-items:center;gap:6px;background:var(--green-400);color:white;border:none;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all var(--transition);}
+.btn-primary:hover{background:var(--green-500);}
+.btn-primary i{font-size:15px;}
+.hamburger-btn{display:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--sand-200);background:white;align-items:center;justify-content:center;cursor:pointer;color:var(--sand-600);}
+.hamburger-btn i{font-size:19px;}
+
+/* ── SCROLLABLE CONTENT ── */
+.page-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:24px;animation:fadeIn 0.2s ease;}
+.page.active{display:block;}
+.page-padded{padding-bottom:calc(80px + var(--safe-bottom));}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  background:white;
+  border-top:1px solid var(--sand-200);
+  padding:8px 0 calc(8px + var(--safe-bottom));
+  z-index:200;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.08);
+}
+.bottom-nav-inner{display:flex;justify-content:space-around;}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;cursor:pointer;min-width:56px;border-radius:10px;transition:all var(--transition);position:relative;}
+.bnav-item i{font-size:22px;color:var(--sand-400);transition:color var(--transition);}
+.bnav-item span{font-size:10px;color:var(--sand-400);font-weight:500;transition:color var(--transition);}
+.bnav-item.active i,.bnav-item.active span{color:var(--green-500);}
+.bnav-badge{position:absolute;top:2px;right:8px;background:var(--red-400);color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:100px;border:1.5px solid white;}
+.bnav-center{width:52px;height:52px;border-radius:50%;background:var(--green-400);display:flex;align-items:center;justify-content:center;margin-top:-16px;box-shadow:0 4px 16px rgba(45,186,132,0.4);border:3px solid white;}
+.bnav-center i{font-size:24px;color:white;}
+.bnav-center-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;}
+.bnav-center-wrap span{font-size:10px;color:var(--sand-400);margin-top:2px;}
+
+/* ── INSTALL BANNER ── */
+.install-banner{
+  background:linear-gradient(135deg,var(--green-900),var(--green-600));
+  border-radius:var(--radius);padding:16px 18px;
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.install-banner::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.install-icon{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.install-icon i{font-size:22px;color:white;}
+.install-text h3{font-family:'Syne',sans-serif;font-size:13.5px;font-weight:600;color:white;margin-bottom:2px;}
+.install-text p{font-size:11px;color:rgba(255,255,255,0.6);}
+.install-btn{margin-left:auto;flex-shrink:0;padding:7px 14px;border-radius:9px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:white;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.install-btn:hover{background:rgba(255,255,255,0.25);}
+.install-close{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:rgba(255,255,255,0.5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;}
+
+/* ── CARDS ── */
+.card{background:white;border-radius:var(--radius);border:1px solid var(--sand-200);box-shadow:var(--shadow);}
+.card-header{padding:18px 20px 14px;border-bottom:1px solid var(--sand-100);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--sand-900);}
+.card-body{padding:0 20px 18px;}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-card{background:white;border-radius:var(--radius);border:1px solid var(--sand-200);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:70px;height:70px;border-radius:0 var(--radius) 0 100%;opacity:0.06;}
+.stat-card.green::before{background:var(--green-400);}
+.stat-card.red::before{background:var(--red-400);}
+.stat-card.amber::before{background:var(--amber-400);}
+.stat-card.blue::before{background:var(--blue-400);}
+.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.stat-icon.green{background:var(--green-50);color:var(--green-500);}
+.stat-icon.red{background:var(--red-50);color:var(--red-600);}
+.stat-icon.amber{background:var(--amber-50);color:var(--amber-600);}
+.stat-icon.blue{background:var(--blue-50);color:var(--blue-600);}
+.stat-icon i{font-size:16px;}
+.stat-label{font-size:11px;color:var(--sand-400);margin-bottom:3px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--sand-900);}
+.stat-value.green{color:var(--green-500);}
+.stat-value.red{color:var(--red-600);}
+.stat-delta{font-size:10px;color:var(--sand-400);margin-top:3px;}
+.stat-delta span{color:var(--green-500);font-weight:500;}
+
+/* ── EVENTS ── */
+.events-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.event-card{background:white;border-radius:var(--radius);border:1px solid var(--sand-200);padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:all var(--transition);position:relative;overflow:hidden;}
+.event-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.event-card.active-event{border-color:var(--green-400);}
+.event-stripe{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0;}
+.event-stripe.cena{background:linear-gradient(90deg,#f05040,#f0a030);}
+.event-stripe.viaje{background:linear-gradient(90deg,#4a7cf8,#2dba84);}
+.event-stripe.regalo{background:linear-gradient(90deg,#d463b0,#4a7cf8);}
+.event-stripe.pena{background:linear-gradient(90deg,#f0a030,#f05040);}
+.event-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.event-icon-wrap{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.event-icon-wrap.cena{background:#fff1f0;color:#c0392b;}
+.event-icon-wrap.viaje{background:#f0f4ff;color:#2255d4;}
+.event-icon-wrap.regalo{background:#fdf0ff;color:#8833cc;}
+.event-icon-wrap.pena{background:#fff8e6;color:#b87a10;}
+.event-icon-wrap i{font-size:20px;}
+.event-badge{font-size:10px;font-weight:600;letter-spacing:0.03em;padding:3px 8px;border-radius:100px;text-transform:uppercase;}
+.event-badge.ongoing{background:var(--green-50);color:var(--green-600);}
+.event-badge.collecting{background:var(--amber-50);color:var(--amber-600);}
+.event-badge.settled{background:var(--sand-100);color:var(--sand-600);}
+.event-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--sand-900);margin-bottom:2px;}
+.event-meta{font-size:11px;color:var(--sand-400);}
+.event-amount{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--sand-900);margin:10px 0 3px;}
+.progress-wrap{margin-top:8px;}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--sand-400);margin-bottom:4px;}
+.progress-bg{height:3px;background:var(--sand-100);border-radius:100px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:100px;background:var(--green-400);transition:width 1s cubic-bezier(0.4,0,0.2,1);}
+.add-event-card{background:transparent;border:1.5px dashed var(--sand-200);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;min-height:160px;transition:all var(--transition);color:var(--sand-400);}
+.add-event-card:hover{border-color:var(--green-400);color:var(--green-500);background:var(--green-50);}
+.add-event-card i{font-size:26px;}
+.add-event-card span{font-size:12px;font-weight:500;}
+
+/* ── TWO COLUMN ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+
+/* ── EXPENSE TABLE ── */
+.expense-table{width:100%;border-collapse:collapse;}
+.expense-table th{font-size:10px;font-weight:600;color:var(--sand-400);text-transform:uppercase;letter-spacing:0.06em;padding:9px 0;text-align:left;border-bottom:1px solid var(--sand-100);}
+.expense-table td{padding:11px 0;border-bottom:1px solid var(--sand-100);vertical-align:middle;}
+.expense-table tr:last-child td{border-bottom:none;}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.avatar-group{display:flex;}
+.avatar-group .avatar{margin-left:-7px;border:2px solid white;}
+.avatar-group .avatar:first-child{margin-left:0;}
+.expense-desc{font-size:13px;color:var(--sand-900);}
+.expense-sub{font-size:10px;color:var(--sand-400);margin-top:1px;}
+.expense-tag{font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;}
+.tag-comida{background:#fff1f0;color:#c0392b;}
+.tag-bebida{background:#f0f4ff;color:#2255d4;}
+.tag-transporte{background:var(--amber-50);color:var(--amber-600);}
+.tag-alojamiento{background:#e8f4ff;color:#1565c0;}
+.tag-otro{background:var(--sand-100);color:var(--sand-600);}
+.tag-regalo{background:#fdf0ff;color:#8833cc;}
+.expense-amount{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--sand-900);}
+.expense-per{font-size:10px;color:var(--sand-400);}
+.row-action{opacity:0;transition:opacity var(--transition);width:26px;height:26px;border-radius:7px;border:1px solid var(--sand-200);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sand-400);}
+.row-action i{font-size:13px;}
+.expense-table tr:hover .row-action{opacity:1;}
+
+/* ── BALANCE ── */
+.balance-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--sand-100);}
+.balance-item:last-child{border-bottom:none;}
+.balance-name{font-size:13.5px;font-weight:500;color:var(--sand-900);}
+.balance-to{color:var(--sand-400);font-size:11px;display:flex;align-items:center;gap:3px;margin-top:2px;}
+.balance-to i{font-size:13px;}
+.balance-amt{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-right:4px;}
+.balance-amt.debe{color:var(--red-600);}
+.balance-amt.recibe{color:var(--green-500);}
+.btn-remind{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;border:1px solid var(--sand-200);background:white;font-size:11px;color:var(--sand-600);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all var(--transition);white-space:nowrap;}
+.btn-remind:hover{background:var(--sand-100);}
+.btn-remind i{font-size:13px;}
+.btn-remind.sent{background:var(--green-50);border-color:var(--green-400);color:var(--green-600);}
+
+/* ── MEMBERS ── */
+.members-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.member-card{background:white;border:1px solid var(--sand-200);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:all var(--transition);}
+.member-card:hover{box-shadow:var(--shadow-md);}
+.member-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.member-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;}
+.member-name{font-size:13px;font-weight:500;color:var(--sand-900);}
+.member-alias{font-size:11px;color:var(--sand-400);}
+.bank-status{display:flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;margin-bottom:8px;width:fit-content;}
+.bank-status.connected{background:var(--green-50);color:var(--green-600);}
+.bank-status.pending{background:var(--amber-50);color:var(--amber-600);}
+.bank-status i{font-size:11px;}
+.member-bal{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:1px;}
+.member-bal.pos{color:var(--green-500);}
+.member-bal.neg{color:var(--red-600);}
+.member-bal-label{font-size:10px;color:var(--sand-400);}
+
+/* ── NOTIFS ── */
+.notif-list{display:flex;flex-direction:column;}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--sand-100);}
+.notif-item:last-child{border-bottom:none;}
+.notif-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.notif-icon.success{background:var(--green-50);color:var(--green-500);}
+.notif-icon.warn{background:var(--amber-50);color:var(--amber-600);}
+.notif-icon.info{background:var(--blue-50);color:var(--blue-600);}
+.notif-icon.red{background:var(--red-50);color:var(--red-600);}
+.notif-icon i{font-size:16px;}
+.notif-content{flex:1;}
+.notif-title{font-size:13px;font-weight:500;color:var(--sand-900);margin-bottom:2px;}
+.notif-desc{font-size:11px;color:var(--sand-400);line-height:1.5;}
+.notif-time{font-size:10px;color:var(--sand-400);white-space:nowrap;margin-top:2px;}
+
+/* ── SECTION HEADER ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;color:var(--sand-900);}
+.section-sub{font-size:11px;color:var(--sand-400);margin-top:2px;}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{padding:5px 12px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--sand-200);background:white;color:var(--sand-600);transition:all var(--transition);}
+.chip.active{background:var(--sand-900);color:white;border-color:var(--sand-900);}
+
+/* ── MINI CHART ── */
+.mini-chart{height:52px;display:flex;align-items:flex-end;gap:3px;}
+.mini-bar{flex:1;border-radius:4px 4px 0 0;background:var(--green-100);}
+.mini-bar.highlight{background:var(--green-400);}
+.chart-labels{display:flex;justify-content:space-between;margin-top:4px;}
+.chart-label{font-size:9px;color:var(--sand-400);}
+
+/* ── OB BANNER ── */
+.ob-banner{background:linear-gradient(135deg,#0a3325,#147a54);border-radius:var(--radius);padding:18px 20px;display:flex;align-items:center;gap:14px;margin-bottom:20px;position:relative;overflow:hidden;}
+.ob-banner::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.ob-icon{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ob-icon i{font-size:22px;color:white;}
+.ob-text h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:white;margin-bottom:2px;}
+.ob-text p{font-size:11px;color:rgba(255,255,255,0.6);}
+.ob-btn{margin-left:auto;flex-shrink:0;padding:7px 14px;border-radius:9px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:white;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.ob-btn:hover{background:rgba(255,255,255,0.25);}
+
+/* ── MODAL ── */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(10,10,15,0.55);backdrop-filter:blur(4px);z-index:1000;align-items:flex-end;justify-content:center;}
+.modal-backdrop.open{display:flex;}
+.modal-box{background:white;border-radius:20px 20px 0 0;width:100%;max-width:540px;max-height:92dvh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalUp 0.28s cubic-bezier(0.34,1.4,0.64,1);}
+@keyframes modalUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--sand-200);margin:10px auto 0;}
+.modal-header{padding:16px 22px 14px;border-bottom:1px solid var(--sand-100);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--sand-900);}
+.modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--sand-200);background:white;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sand-400);}
+.modal-close i{font-size:15px;}
+.modal-body{padding:18px 22px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:600;color:var(--sand-600);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.04em;}
+.form-input{width:100%;padding:11px 13px;border:1px solid var(--sand-200);border-radius:10px;font-size:14px;color:var(--sand-900);font-family:'DM Sans',sans-serif;background:white;transition:border-color var(--transition),box-shadow var(--transition);outline:none;-webkit-appearance:none;}
+.form-input:focus{border-color:var(--green-400);box-shadow:0 0 0 3px rgba(45,186,132,0.12);}
+.form-row{display:flex;gap:10px;}
+.form-row .form-group{flex:1;}
+select.form-input{cursor:pointer;}
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.type-opt{border:1.5px solid var(--sand-200);border-radius:10px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:all var(--transition);}
+.type-opt.selected{border-color:var(--green-400);background:var(--green-50);}
+.type-opt i{font-size:22px;}
+.type-opt span{font-size:10px;font-weight:500;color:var(--sand-600);}
+.type-opt.selected span{color:var(--green-600);}
+.modal-footer{padding:12px 22px calc(16px + var(--safe-bottom));display:flex;gap:10px;}
+.btn-secondary{padding:11px 18px;border-radius:10px;border:1px solid var(--sand-200);background:white;font-size:14px;color:var(--sand-600);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;flex:1;}
+.btn-modal-save{padding:11px 18px;border-radius:10px;background:var(--green-400);border:none;color:white;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex:2;}
+.btn-modal-save:hover{background:var(--green-500);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(80px + var(--safe-bottom) + 8px);left:50%;transform:translateX(-50%) translateY(30px);background:var(--sand-900);color:white;padding:10px 18px;border-radius:100px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:7px;opacity:0;transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);z-index:2000;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast i{font-size:15px;color:var(--green-400);}
+
+/* ── DESKTOP TOAST ── */
+@media(min-width:768px){
+  .toast{bottom:24px;left:auto;right:24px;transform:translateY(30px);}
+  .toast.show{transform:translateY(0);}
+}
+
+/* ── OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:99;}
+.overlay.open{display:block;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .events-grid{grid-template-columns:repeat(2,1fr);}
+  .members-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);transition:transform var(--transition);z-index:100;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 14px;height:56px;}
+  .topbar-sub{display:none;}
+  .page{padding:14px 14px;}
+  .page-padded{padding-bottom:calc(72px + var(--safe-bottom));}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .events-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .members-grid{grid-template-columns:1fr 1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .hamburger-btn{display:flex;}
+  .btn-primary .btn-text{display:none;}
+  .btn-primary{padding:8px 10px;}
+  .bottom-nav{display:block;}
+  .topbar-right .icon-btn:not(:last-of-type){display:none;}
+  .ob-text p{display:none;}
+  .ob-btn{padding:7px 10px;font-size:11px;}
+  .expense-table th:nth-child(3),
+  .expense-table td:nth-child(3),
+  .expense-table th:nth-child(5),
+  .expense-table td:nth-child(5){display:none;}
+}
+@media(max-width:480px){
+  .events-grid{grid-template-columns:1fr;}
+  .members-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon"><i class="ti ti-users-group"></i></div>
+        <div>
+          <div class="logo-label">Cuadrilla</div>
+          <div class="logo-sub">Gastos grupales</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><i class="ti ti-layout-dashboard"></i> Inicio</div>
+      <div class="nav-item" data-page="eventos" onclick="navigate('eventos')"><i class="ti ti-calendar-event"></i> Eventos<span class="nav-badge">3</span></div>
+      <div class="nav-item" data-page="gastos" onclick="navigate('gastos')"><i class="ti ti-receipt-2"></i> Gastos</div>
+      <div class="nav-section-label">Finanzas</div>
+      <div class="nav-item" data-page="balances" onclick="navigate('balances')"><i class="ti ti-arrows-exchange"></i> Balances<span class="nav-badge">2</span></div>
+      <div class="nav-item" data-page="banco" onclick="navigate('banco')"><i class="ti ti-building-bank"></i> Open Banking</div>
+      <div class="nav-section-label">Grupo</div>
+      <div class="nav-item" data-page="miembros" onclick="navigate('miembros')"><i class="ti ti-users"></i> Miembros</div>
+      <div class="nav-item" data-page="alertas" onclick="navigate('alertas')"><i class="ti ti-bell"></i> Alertas<span class="nav-badge">5</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-av">TU</div>
+        <div><div class="user-name">Tú (Admin)</div><div class="user-role">Cuadrilla Los Pinos</div></div>
+      </div>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+        <div>
+          <div class="topbar-title" id="topbar-title">Inicio</div>
+          <div class="topbar-sub" id="topbar-sub">Bienvenido · junio 2026</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="icon-btn"><i class="ti ti-search"></i></div>
+        <div class="icon-btn" onclick="navigate('alertas')"><i class="ti ti-bell"></i><div class="notif-dot"></div></div>
+        <button class="btn-primary" onclick="openModal('evento')"><i class="ti ti-plus"></i><span class="btn-text"> Nuevo</span></button>
+      </div>
+    </header>
+
+    <div class="page-scroll">
+
+      <!-- DASHBOARD -->
+      <div class="page active page-padded" id="page-dashboard">
+        <div class="install-banner" id="install-banner">
+          <div class="install-icon"><i class="ti ti-device-mobile-down"></i></div>
+          <div class="install-text">
+            <h3>Instala Cuadrilla en tu móvil</h3>
+            <p>Acceso rápido desde la pantalla de inicio · funciona sin internet</p>
+          </div>
+          <button class="install-btn" id="install-btn" onclick="installPWA()">Instalar</button>
+          <button class="install-close" onclick="hideBanner()"><i class="ti ti-x"></i></button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card green"><div class="stat-icon green"><i class="ti ti-coins"></i></div><div class="stat-label">Total gastado</div><div class="stat-value">1.840€</div><div class="stat-delta">3 eventos activos</div></div>
+          <div class="stat-card green"><div class="stat-icon green"><i class="ti ti-trending-up"></i></div><div class="stat-label">Te deben</div><div class="stat-value green">+312€</div><div class="stat-delta"><span>2 personas</span> pendientes</div></div>
+          <div class="stat-card red"><div class="stat-icon red"><i class="ti ti-trending-down"></i></div><div class="stat-label">Debes pagar</div><div class="stat-value red">-48€</div><div class="stat-delta">Vence en <span>3 días</span></div></div>
+          <div class="stat-card blue"><div class="stat-icon blue"><i class="ti ti-users"></i></div><div class="stat-label">Miembros</div><div class="stat-value">8</div><div class="stat-delta"><span>5 bancos</span> conectados</div></div>
+        </div>
+
+        <div class="section-header">
+          <div><div class="section-title">Eventos activos</div><div class="section-sub">Pulsa para ver detalles</div></div>
+          <button class="btn-primary" onclick="openModal('evento')"><i class="ti ti-plus"></i><span class="btn-text"> Crear</span></button>
+        </div>
+
+        <div class="events-grid">
+          <div class="event-card active-event" onclick="navigate('gastos')">
+            <div class="event-stripe cena"></div>
+            <div class="event-top"><div class="event-icon-wrap cena"><i class="ti ti-tools-kitchen-2"></i></div><span class="event-badge ongoing">Activo</span></div>
+            <div class="event-name">Cena de Navidad</div>
+            <div class="event-meta">8 personas · 14 dic</div>
+            <div class="event-amount">680€</div>
+            <div class="progress-wrap"><div class="progress-label"><span>Saldado</span><span>75%</span></div><div class="progress-bg"><div class="progress-fill" style="width:75%"></div></div></div>
+          </div>
+          <div class="event-card" onclick="navigate('gastos')">
+            <div class="event-stripe viaje"></div>
+            <div class="event-top"><div class="event-icon-wrap viaje"><i class="ti ti-plane"></i></div><span class="event-badge ongoing">Activo</span></div>
+            <div class="event-name">Viaje Valencia</div>
+            <div class="event-meta">12 personas · 21–23 feb</div>
+            <div class="event-amount">960€</div>
+            <div class="progress-wrap"><div class="progress-label"><span>Saldado</span><span>40%</span></div><div class="progress-bg"><div class="progress-fill" style="width:40%"></div></div></div>
+          </div>
+          <div class="event-card" onclick="navigate('gastos')">
+            <div class="event-stripe regalo"></div>
+            <div class="event-top"><div class="event-icon-wrap regalo"><i class="ti ti-gift"></i></div><span class="event-badge collecting">Recaudando</span></div>
+            <div class="event-name">Regalo Marta</div>
+            <div class="event-meta">6 personas · recaudando</div>
+            <div class="event-amount">200€</div>
+            <div class="progress-wrap"><div class="progress-label"><span>Recaudado</span><span>60%</span></div><div class="progress-bg"><div class="progress-fill" style="width:60%"></div></div></div>
+          </div>
+          <div class="add-event-card" onclick="openModal('evento')"><i class="ti ti-plus"></i><span>Nuevo evento</span></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Actividad reciente</span></div>
+            <div class="card-body" style="padding-top:8px">
+              <div class="notif-list">
+                <div class="notif-item"><div class="notif-icon success"><i class="ti ti-check"></i></div><div class="notif-content"><div class="notif-title">Carlos cobró 62€ de Marcos</div><div class="notif-desc">Detectado automáticamente · Open Banking</div></div><div class="notif-time">2h</div></div>
+                <div class="notif-item"><div class="notif-icon info"><i class="ti ti-plus"></i></div><div class="notif-content"><div class="notif-title">Ana añadió 84€ en cotillón</div><div class="notif-desc">Cena Navidad · 8 participantes</div></div><div class="notif-time">ayer</div></div>
+                <div class="notif-item"><div class="notif-icon warn"><i class="ti ti-bell"></i></div><div class="notif-content"><div class="notif-title">Recordatorio enviado a Pedro</div><div class="notif-desc">48€ pendientes · Viaje Valencia</div></div><div class="notif-time">2d</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Gastos por mes</span></div>
+            <div class="card-body" style="padding-top:14px">
+              <div class="mini-chart">
+                <div class="mini-bar" style="height:30%"></div>
+                <div class="mini-bar" style="height:55%"></div>
+                <div class="mini-bar" style="height:40%"></div>
+                <div class="mini-bar" style="height:70%"></div>
+                <div class="mini-bar" style="height:45%"></div>
+                <div class="mini-bar highlight" style="height:90%"></div>
+              </div>
+              <div class="chart-labels">
+                <span class="chart-label">Ene</span><span class="chart-label">Feb</span><span class="chart-label">Mar</span>
+                <span class="chart-label">Abr</span><span class="chart-label">May</span><span class="chart-label">Jun</span>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--sand-100);display:flex;justify-content:space-between;align-items:center">
+                <div><div style="font-size:10px;color:var(--sand-400)">Junio</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700">680€</div></div>
+                <div style="text-align:right"><div style="font-size:10px;color:var(--sand-400)">vs. anterior</div><div style="font-size:13px;font-weight:600;color:var(--green-500)">↑ +28%</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GASTOS -->
+      <div class="page page-padded" id="page-gastos">
+        <div class="chip-row">
+          <div class="chip active" onclick="filterChip(this)">Todos</div>
+          <div class="chip" onclick="filterChip(this)">Cena Navidad</div>
+          <div class="chip" onclick="filterChip(this)">Viaje Valencia</div>
+          <div class="chip" onclick="filterChip(this)">Regalo Marta</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Gastos · 1.840€</span>
+            <button class="btn-primary" onclick="openModal('gasto')"><i class="ti ti-plus"></i><span class="btn-text"> Añadir</span></button>
+          </div>
+          <div class="card-body" style="padding-top:0;overflow-x:auto">
+            <table class="expense-table">
+              <thead><tr><th style="width:34px"></th><th>Descripción</th><th>Evento</th><th>Cat.</th><th>Pagó</th><th>Particip.</th><th>Importe</th><th style="width:30px"></th></tr></thead>
+              <tbody>
+                <tr><td><div class="avatar" style="background:#fff1f0;color:#c0392b">CA</div></td><td><div class="expense-desc">Restaurante El Patio</div><div class="expense-sub">14 dic 2025</div></td><td><span style="font-size:11px;color:var(--sand-600)">Cena Nav.</span></td><td><span class="expense-tag tag-comida">Comida</span></td><td><span style="font-size:12px">Carlos A.</span></td><td><div class="avatar-group"><div class="avatar" style="background:#e1f5ee;color:#0f6e56;width:22px;height:22px;font-size:8px">CA</div><div class="avatar" style="background:#e6f1fb;color:#185fa5;width:22px;height:22px;font-size:8px">LG</div><div class="avatar" style="background:#f0ede4;color:#7a7264;width:22px;height:22px;font-size:8px">+6</div></div></td><td><div class="expense-amount">320€</div><div class="expense-per">40€/p</div></td><td><button class="row-action" onclick="showToast('Eliminado')"><i class="ti ti-trash"></i></button></td></tr>
+                <tr><td><div class="avatar" style="background:#e6f1fb;color:#185fa5">LG</div></td><td><div class="expense-desc">Vinos y cava</div><div class="expense-sub">14 dic 2025</div></td><td><span style="font-size:11px;color:var(--sand-600)">Cena Nav.</span></td><td><span class="expense-tag tag-bebida">Bebida</span></td><td><span style="font-size:12px">Laura G.</span></td><td><div class="avatar-group"><div class="avatar" style="background:#f0ede4;color:#7a7264;width:22px;height:22px;font-size:8px">×8</div></div></td><td><div class="expense-amount">180€</div><div class="expense-per">22.5€/p</div></td><td><button class="row-action" onclick="showToast('Eliminado')"><i class="ti ti-trash"></i></button></td></tr>
+                <tr><td><div class="avatar" style="background:#faeeda;color:#854f0b">MR</div></td><td><div class="expense-desc">Taxis de vuelta</div><div class="expense-sub">15 dic 2025</div></td><td><span style="font-size:11px;color:var(--sand-600)">Cena Nav.</span></td><td><span class="expense-tag tag-transporte">Transp.</span></td><td><span style="font-size:12px">Marcos R.</span></td><td><div class="avatar-group"><div class="avatar" style="background:#f0ede4;color:#7a7264;width:22px;height:22px;font-size:8px">×4</div></div></td><td><div class="expense-amount">96€</div><div class="expense-per">24€/p</div></td><td><button class="row-action" onclick="showToast('Eliminado')"><i class="ti ti-trash"></i></button></td></tr>
+                <tr><td><div class="avatar" style="background:#fbeaf0;color:#993556">AP</div></td><td><div class="expense-desc">Cotillón y deco.</div><div class="expense-sub">14 dic 2025</div></td><td><span style="font-size:11px;color:var(--sand-600)">Cena Nav.</span></td><td><span class="expense-tag tag-otro">Otro</span></td><td><span style="font-size:12px">Ana P.</span></td><td><div class="avatar-group"><div class="avatar" style="background:#f0ede4;color:#7a7264;width:22px;height:22px;font-size:8px">×8</div></div></td><td><div class="expense-amount">84€</div><div class="expense-per">10.5€/p</div></td><td><button class="row-action" onclick="showToast('Eliminado')"><i class="ti ti-trash"></i></button></td></tr>
+                <tr><td><div class="avatar" style="background:#e6f1fb;color:#185fa5">JM</div></td><td><div class="expense-desc">Hotel Los Pinos</div><div class="expense-sub">21 feb 2026</div></td><td><span style="font-size:11px;color:var(--sand-600)">Valencia</span></td><td><span class="expense-tag tag-alojamiento">Alojam.</span></td><td><span style="font-size:12px">Javier M.</span></td><td><div class="avatar-group"><div class="avatar" style="background:#f0ede4;color:#7a7264;width:22px;height:22px;font-size:8px">×12</div></div></td><td><div class="expense-amount">600€</div><div class="expense-per">50€/p</div></td><td><button class="row-action" onclick="showToast('Eliminado')"><i class="ti ti-trash"></i></button></td></tr>
+                <tr><td><div class="avatar" style="background:#eaf3de;color:#3b6d11">PA</div></td><td><div class="expense-desc">Aportación regalo</div><div class="expense-sub">01 jun 2026</div></td><td><span style="font-size:11px;color:var(--sand-600)">Regalo</span></td><td><span class="expense-tag tag-regalo">Regalo</span></td><td><span style="font-size:12px">Pedro A.</span></td><td><div class="avatar-group"><div class="avatar" style="background:#f0ede4;color:#7a7264;width:22px;height:22px;font-size:8px">×6</div></div></td><td><div class="expense-amount">120€</div><div class="expense-per">20€/p</div></td><td><button class="row-action" onclick="showToast('Eliminado')"><i class="ti ti-trash"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BALANCES -->
+      <div class="page page-padded" id="page-balances">
+        <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card green"><div class="stat-icon green"><i class="ti ti-trending-up"></i></div><div class="stat-label">Te deben</div><div class="stat-value green">+312€</div></div>
+          <div class="stat-card red"><div class="stat-icon red"><i class="ti ti-trending-down"></i></div><div class="stat-label">Debes</div><div class="stat-value red">-48€</div></div>
+          <div class="stat-card blue"><div class="stat-icon blue"><i class="ti ti-scale"></i></div><div class="stat-label">Balance neto</div><div class="stat-value blue">+264€</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Quién debe a quién</span><button class="btn-primary" style="font-size:11px;padding:6px 10px" onclick="remindAll()"><i class="ti ti-bell"></i><span class="btn-text"> Recordar</span></button></div>
+            <div class="card-body" style="padding-top:6px">
+              <div class="balance-item"><div class="avatar" style="background:#fff1f0;color:#c0392b">MR</div><div style="flex:1"><div class="balance-name">Marcos Ruiz</div><div class="balance-to"><i class="ti ti-arrow-right"></i> debe a Carlos A.</div></div><div class="balance-amt debe">62€</div><button class="btn-remind" id="remind-marcos" onclick="sendRemind('remind-marcos','Marcos')"><i class="ti ti-send"></i> Recordar</button></div>
+              <div class="balance-item"><div class="avatar" style="background:#fff1f0;color:#c0392b">PA</div><div style="flex:1"><div class="balance-name">Pedro Alonso</div><div class="balance-to"><i class="ti ti-arrow-right"></i> debe a Laura G.</div></div><div class="balance-amt debe">48€</div><button class="btn-remind" id="remind-pedro" onclick="sendRemind('remind-pedro','Pedro')"><i class="ti ti-send"></i> Recordar</button></div>
+              <div class="balance-item"><div class="avatar" style="background:#e1f5ee;color:#0f6e56">AP</div><div style="flex:1"><div class="balance-name">Ana Pons <span style="font-size:10px;color:var(--sand-400)">recibe</span></div><div class="balance-to">← de 3 personas</div></div><div class="balance-amt recibe">+63€</div><button class="btn-remind" id="remind-ana" onclick="sendRemind('remind-ana','deudores de Ana')"><i class="ti ti-send"></i> Todos</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Mi resumen</span></div>
+            <div class="card-body" style="padding-top:10px">
+              <div style="background:var(--sand-50);border-radius:10px;padding:14px;margin-bottom:10px">
+                <div style="font-size:11px;color:var(--sand-400);margin-bottom:3px">Has pagado en total</div>
+                <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:700">96€</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+                <div style="background:var(--green-50);border-radius:9px;padding:12px"><div style="font-size:10px;color:var(--green-600);margin-bottom:2px">Te deben</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--green-500)">+72€</div></div>
+                <div style="background:var(--red-50);border-radius:9px;padding:12px"><div style="font-size:10px;color:var(--red-600);margin-bottom:2px">Debes</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--red-600)">-48€</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--amber-50);border-radius:10px">
+                <div class="notif-icon warn" style="width:30px;height:30px"><i class="ti ti-clock"></i></div>
+                <div style="flex:1"><div style="font-size:12px;font-weight:500">48€ a Pedro</div><div style="font-size:10px;color:var(--amber-600)">Vence en 3 días</div></div>
+                <button class="btn-primary" style="font-size:11px;padding:6px 10px" onclick="showToast('✓ Pago enviado')">Pagar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIEMBROS -->
+      <div class="page page-padded" id="page-miembros">
+        <div class="section-header"><div><div class="section-title">Los Pinos · 8 miembros</div><div class="section-sub">5 bancos conectados</div></div><button class="btn-primary" onclick="openModal('miembro')"><i class="ti ti-user-plus"></i><span class="btn-text"> Invitar</span></button></div>
+        <div class="members-grid">
+          <div class="member-card"><div class="member-top"><div class="member-av" style="background:#e1f5ee;color:#0f6e56">CA</div><div><div class="member-name">Carlos Andreu</div><div class="member-alias">@carlos</div></div></div><div class="bank-status connected"><i class="ti ti-building-bank"></i> Santander</div><div class="member-bal pos">+220€</div><div class="member-bal-label">le deben</div></div>
+          <div class="member-card"><div class="member-top"><div class="member-av" style="background:#e6f1fb;color:#185fa5">LG</div><div><div class="member-name">Laura García</div><div class="member-alias">@laurag</div></div></div><div class="bank-status connected"><i class="ti ti-building-bank"></i> BBVA</div><div class="member-bal pos">+92€</div><div class="member-bal-label">le deben</div></div>
+          <div class="member-card"><div class="member-top"><div class="member-av" style="background:#faeeda;color:#854f0b">MR</div><div><div class="member-name">Marcos Ruiz</div><div class="member-alias">@marcos</div></div></div><div class="bank-status pending"><i class="ti ti-clock"></i> Sin conectar</div><div class="member-bal neg">-62€</div><div class="member-bal-label">debe pagar</div></div>
+          <div class="member-card"><div class="member-top"><div class="member-av" style="background:#fbeaf0;color:#993556">AP</div><div><div class="member-name">Ana Pons</div><div class="member-alias">@anapons</div></div></div><div class="bank-status connected"><i class="ti ti-building-bank"></i> CaixaBank</div><div class="member-bal pos">+63€</div><div class="member-bal-label">le deben</div></div>
+          <div class="member-card"><div class="member-top"><div class="member-av" style="background:#eaf3de;color:#3b6d11">PA</div><div><div class="member-name">Pedro Alonso</div><div class="member-alias">@pedroa</div></div></div><div class="bank-status pending"><i class="ti ti-clock"></i> Pendiente ING</div><div class="member-bal neg">-48€</div><div class="member-bal-label">debe pagar</div></div>
+          <div class="member-card"><div class="member-top"><div class="member-av" style="background:#e6f1fb;color:#185fa5">JM</div><div><div class="member-name">Javier Más</div><div class="member-alias">@javimas</div></div></div><div class="bank-status connected"><i class="ti ti-building-bank"></i> Sabadell</div><div class="member-bal pos">0€</div><div class="member-bal-label">al día</div></div>
+        </div>
+      </div>
+
+      <!-- ALERTAS -->
+      <div class="page page-padded" id="page-alertas">
+        <div class="section-header"><div class="section-title">Alertas · 5 nuevas</div><button class="btn-secondary" style="padding:7px 12px;border-radius:9px;font-size:12px" onclick="showToast('Todas leídas')">Marcar leídas</button></div>
+        <div class="card">
+          <div class="card-body" style="padding:0 20px">
+            <div class="notif-list">
+              <div class="notif-item"><div class="notif-icon success"><i class="ti ti-check"></i></div><div class="notif-content"><div class="notif-title">Carlos cobró 62€ de Marcos · automático</div><div class="notif-desc">Open Banking detectó transferencia. Deuda saldada en Cena Navidad.</div></div><div class="notif-time">2h</div></div>
+              <div class="notif-item"><div class="notif-icon warn"><i class="ti ti-clock"></i></div><div class="notif-content"><div class="notif-title">Pedro tiene 48€ pendientes</div><div class="notif-desc">Viaje Valencia · Vence en 3 días. Recordatorio automático mañana.</div></div><div class="notif-time">ayer</div></div>
+              <div class="notif-item"><div class="notif-icon info"><i class="ti ti-receipt-2"></i></div><div class="notif-content"><div class="notif-title">Ana añadió 84€ en cotillón</div><div class="notif-desc">Cena Navidad · 8 participantes a 10.50€/persona.</div></div><div class="notif-time">2d</div></div>
+              <div class="notif-item"><div class="notif-icon warn"><i class="ti ti-bell"></i></div><div class="notif-content"><div class="notif-title">Recordatorio enviado a Marcos (2º aviso)</div><div class="notif-desc">62€ pendientes. Enviado por WhatsApp.</div></div><div class="notif-time">3d</div></div>
+              <div class="notif-item"><div class="notif-icon success"><i class="ti ti-gift"></i></div><div class="notif-content"><div class="notif-title">Regalo Marta al 60% · faltan 80€</div><div class="notif-desc">4 de 6 han aportado. Recordatorio pendiente a Sergio y Lucía.</div></div><div class="notif-time">4d</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANCO -->
+      <div class="page page-padded" id="page-banco">
+        <div class="ob-banner"><div class="ob-icon"><i class="ti ti-shield-check"></i></div><div class="ob-text"><h3>Open Banking PSD2 — Solo lectura</h3><p>Nunca accedemos a credenciales. Certificado eIDAS · Regulado Banco de España.</p></div></div>
+        <div class="section-header"><div class="section-title">Bancos conectados</div></div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px">
+          <div class="card" style="padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="showToast('Santander conectado ✓')"><div style="width:40px;height:40px;border-radius:10px;background:#fff0f0;display:flex;align-items:center;justify-content:center"><i class="ti ti-building-bank" style="font-size:20px;color:#cc2222"></i></div><div><div style="font-size:13px;font-weight:500">Santander</div><div class="bank-status connected" style="margin:0"><i class="ti ti-check"></i> Conectado</div></div></div>
+          <div class="card" style="padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="showToast('BBVA conectado ✓')"><div style="width:40px;height:40px;border-radius:10px;background:#e6f0ff;display:flex;align-items:center;justify-content:center"><i class="ti ti-building-bank" style="font-size:20px;color:#0044cc"></i></div><div><div style="font-size:13px;font-weight:500">BBVA</div><div class="bank-status connected" style="margin:0"><i class="ti ti-check"></i> Conectado</div></div></div>
+          <div class="card" style="padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="showToast('CaixaBank conectado ✓')"><div style="width:40px;height:40px;border-radius:10px;background:#e8f8f0;display:flex;align-items:center;justify-content:center"><i class="ti ti-building-bank" style="font-size:20px;color:#006644"></i></div><div><div style="font-size:13px;font-weight:500">CaixaBank</div><div class="bank-status connected" style="margin:0"><i class="ti ti-check"></i> Conectado</div></div></div>
+          <div class="card" style="padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;border-style:dashed" onclick="openModal('banco')"><div style="width:40px;height:40px;border-radius:10px;background:var(--sand-100);display:flex;align-items:center;justify-content:center"><i class="ti ti-plus" style="font-size:20px;color:var(--sand-400)"></i></div><div><div style="font-size:13px;font-weight:500;color:var(--sand-400)">Añadir banco</div><div style="font-size:11px;color:var(--sand-400)">ING, N26, Sabadell...</div></div></div>
+        </div>
+        <div class="section-header"><div class="section-title">Transacciones detectadas</div></div>
+        <div class="card">
+          <div class="card-body" style="padding-top:0;overflow-x:auto">
+            <table class="expense-table">
+              <thead><tr><th>Fecha</th><th>Descripción</th><th>Importe</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td style="font-size:11px;color:var(--sand-400)">04/06</td><td><div class="expense-desc">Transferencia · Marcos Ruiz</div><div class="expense-sub">Santander ···4421</div></td><td><div class="expense-amount" style="color:var(--green-500)">+62€</div></td><td><span class="expense-tag" style="background:var(--green-50);color:var(--green-600)">Asignado</span></td></tr>
+                <tr><td style="font-size:11px;color:var(--sand-400)">01/06</td><td><div class="expense-desc">Restaurante El Patio S.L.</div><div class="expense-sub">Santander ···4421</div></td><td><div class="expense-amount" style="color:var(--red-600)">-320€</div></td><td><span class="expense-tag" style="background:var(--green-50);color:var(--green-600)">Asignado</span></td></tr>
+                <tr><td style="font-size:11px;color:var(--sand-400)">28/05</td><td><div class="expense-desc">Hotel Los Pinos Valencia</div><div class="expense-sub">BBVA ···8823</div></td><td><div class="expense-amount" style="color:var(--red-600)">-600€</div></td><td><span class="expense-tag" style="background:var(--amber-50);color:var(--amber-600)">Pendiente</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENTOS -->
+      <div class="page page-padded" id="page-eventos">
+        <div class="section-header"><div class="section-title">Todos los eventos</div><button class="btn-primary" onclick="openModal('evento')"><i class="ti ti-plus"></i><span class="btn-text"> Nuevo</span></button></div>
+        <div class="events-grid">
+          <div class="event-card active-event" onclick="navigate('gastos')"><div class="event-stripe cena"></div><div class="event-top"><div class="event-icon-wrap cena"><i class="ti ti-tools-kitchen-2"></i></div><span class="event-badge ongoing">Activo</span></div><div class="event-name">Cena de Navidad</div><div class="event-meta">8 personas · 14 dic</div><div class="event-amount">680€</div><div class="progress-wrap"><div class="progress-label"><span>Saldado</span><span>75%</span></div><div class="progress-bg"><div class="progress-fill" style="width:75%"></div></div></div></div>
+          <div class="event-card" onclick="navigate('gastos')"><div class="event-stripe viaje"></div><div class="event-top"><div class="event-icon-wrap viaje"><i class="ti ti-plane"></i></div><span class="event-badge ongoing">Activo</span></div><div class="event-name">Viaje Valencia</div><div class="event-meta">12 personas · 21–23 feb</div><div class="event-amount">960€</div><div class="progress-wrap"><div class="progress-label"><span>Saldado</span><span>40%</span></div><div class="progress-bg"><div class="progress-fill" style="width:40%"></div></div></div></div>
+          <div class="event-card" onclick="navigate('gastos')"><div class="event-stripe regalo"></div><div class="event-top"><div class="event-icon-wrap regalo"><i class="ti ti-gift"></i></div><span class="event-badge collecting">Recaudando</span></div><div class="event-name">Regalo Marta</div><div class="event-meta">6 personas · recaudando</div><div class="event-amount">200€</div><div class="progress-wrap"><div class="progress-label"><span>Recaudado</span><span>60%</span></div><div class="progress-bg"><div class="progress-fill" style="width:60%"></div></div></div></div>
+          <div class="event-card" style="opacity:0.55"><div class="event-stripe pena"></div><div class="event-top"><div class="event-icon-wrap pena"><i class="ti ti-beer"></i></div><span class="event-badge settled">Cerrado</span></div><div class="event-name">Fallas 2025</div><div class="event-meta">10 personas · 15–19 mar</div><div class="event-amount">1.240€</div><div class="progress-wrap"><div class="progress-label"><span>Saldado</span><span>100%</span></div><div class="progress-bg"><div class="progress-fill" style="width:100%"></div></div></div></div>
+          <div class="add-event-card" onclick="openModal('evento')"><i class="ti ti-plus"></i><span>Nuevo evento</span></div>
+        </div>
+      </div>
+
+    </div><!-- /page-scroll -->
+
+    <!-- BOTTOM NAV (mobile) -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <div class="bnav-item active" data-bnav="dashboard" onclick="navigate('dashboard')"><i class="ti ti-layout-dashboard"></i><span>Inicio</span></div>
+        <div class="bnav-item" data-bnav="gastos" onclick="navigate('gastos')"><i class="ti ti-receipt-2"></i><span>Gastos</span></div>
+        <div class="bnav-center-wrap" onclick="openModal('gasto')"><div class="bnav-center"><i class="ti ti-plus"></i></div><span style="font-size:10px;color:var(--sand-400)">Añadir</span></div>
+        <div class="bnav-item" data-bnav="balances" onclick="navigate('balances')"><i class="ti ti-arrows-exchange"></i><span>Balances</span><span class="bnav-badge">2</span></div>
+        <div class="bnav-item" data-bnav="alertas" onclick="navigate('alertas')"><i class="ti ti-bell"></i><span>Alertas</span><span class="bnav-badge">5</span></div>
+      </div>
+    </nav>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOutside(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title" id="modal-title">Nuevo evento</div><button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer"><button class="btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn-modal-save" onclick="saveModal()">Guardar</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-msg">Hecho</span></div>
+
+<script>
+// ── NAV ──
+const pageInfo = {
+  dashboard:{title:'Inicio',sub:'Bienvenido · junio 2026'},
+  eventos:{title:'Eventos',sub:'Gestiona tus eventos'},
+  gastos:{title:'Gastos',sub:'Cena de Navidad · 680€'},
+  balances:{title:'Balances',sub:'Quién debe a quién'},
+  banco:{title:'Open Banking',sub:'PSD2 · Conexión segura'},
+  miembros:{title:'Miembros',sub:'Los Pinos · 8 personas'},
+  alertas:{title:'Alertas',sub:'5 notificaciones nuevas'}
+};
+
+function navigate(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === id));
+  document.querySelectorAll('.bnav-item').forEach(n => n.classList.toggle('active', n.dataset.bnav === id));
+  const info = pageInfo[id]||{title:id,sub:''};
+  document.getElementById('topbar-title').textContent = info.title;
+  document.getElementById('topbar-sub').textContent = info.sub;
+  document.querySelector('.page-scroll').scrollTo(0,0);
+  closeSidebar();
+}
+
+function filterChip(el) {
+  el.closest('.chip-row').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── SIDEBAR ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ── MODAL ──
+const tpls = {
+  evento:{title:'Nuevo evento',body:`<div class="form-group"><label class="form-label">Nombre</label><input class="form-input" type="text" placeholder="Cena de Navidad, Viaje a Ibiza..."/></div><div class="form-group"><label class="form-label">Tipo</label></div><div class="type-grid"><div class="type-opt selected" onclick="selType(this)"><i class="ti ti-tools-kitchen-2" style="color:#c0392b"></i><span>Cena</span></div><div class="type-opt" onclick="selType(this)"><i class="ti ti-plane" style="color:#2255d4"></i><span>Viaje</span></div><div class="type-opt" onclick="selType(this)"><i class="ti ti-gift" style="color:#8833cc"></i><span>Regalo</span></div><div class="type-opt" onclick="selType(this)"><i class="ti ti-beer" style="color:#b87a10"></i><span>Peña</span></div></div><div class="form-row"><div class="form-group"><label class="form-label">Fecha</label><input class="form-input" type="date"/></div><div class="form-group"><label class="form-label">Presupuesto</label><input class="form-input" type="number" placeholder="0€"/></div></div><div class="form-group"><label class="form-label">Participantes</label><input class="form-input" type="text" placeholder="Miembros de la cuadrilla"/></div>`},
+  gasto:{title:'Añadir gasto',body:`<div class="form-group"><label class="form-label">Descripción</label><input class="form-input" type="text" placeholder="Restaurante, taxi, hotel..."/></div><div class="form-row"><div class="form-group"><label class="form-label">Importe (€)</label><input class="form-input" type="number" placeholder="0.00"/></div><div class="form-group"><label class="form-label">Categoría</label><select class="form-input"><option>Comida</option><option>Bebida</option><option>Transporte</option><option>Alojamiento</option><option>Otro</option></select></div></div><div class="form-group"><label class="form-label">Pagado por</label><select class="form-input"><option>Tú (Admin)</option><option>Carlos Andreu</option><option>Laura García</option><option>Marcos Ruiz</option><option>Ana Pons</option></select></div><div class="form-group"><label class="form-label">Evento</label><select class="form-input"><option>Cena Navidad</option><option>Viaje Valencia</option><option>Regalo Marta</option></select></div>`},
+  miembro:{title:'Invitar miembro',body:`<div class="form-row"><div class="form-group"><label class="form-label">Nombre</label><input class="form-input" type="text" placeholder="Nombre"/></div><div class="form-group"><label class="form-label">Apellido</label><input class="form-input" type="text" placeholder="Apellido"/></div></div><div class="form-group"><label class="form-label">Teléfono o email</label><input class="form-input" type="text" placeholder="+34 600 000 000"/></div><div class="form-group"><label class="form-label">Banco</label><select class="form-input"><option>Sin conectar</option><option>Santander</option><option>BBVA</option><option>CaixaBank</option><option>ING</option><option>Sabadell</option><option>N26</option></select></div><p style="font-size:11px;color:var(--sand-400);background:var(--sand-50);border-radius:8px;padding:10px;line-height:1.6">Se enviará SMS/email con invitación para conectar su banco.</p>`},
+  banco:{title:'Conectar banco',body:`<div class="form-group"><label class="form-label">Selecciona tu banco</label><select class="form-input"><option>ING</option><option>Sabadell</option><option>N26</option><option>Openbank</option><option>EVO Banco</option><option>Bankinter</option></select></div><p style="font-size:11px;color:var(--sand-400);background:var(--sand-50);border-radius:8px;padding:10px;line-height:1.6">Serás redirigido a tu banco para autorizar el acceso de solo lectura via Open Banking PSD2.</p>`}
+};
+
+function openModal(type) {
+  const t = tpls[type]||tpls.evento;
+  document.getElementById('modal-title').textContent = t.title;
+  document.getElementById('modal-body').innerHTML = t.body;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-backdrop').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-backdrop'))closeModal();}
+function saveModal(){closeModal();showToast('¡Guardado correctamente!');}
+function selType(el){el.closest('.type-grid').querySelectorAll('.type-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+
+// ── TOAST ──
+let tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ── REMIND ──
+function sendRemind(id,name){
+  const b=document.getElementById(id);
+  b.classList.add('sent');
+  b.innerHTML='<i class="ti ti-check"></i> Enviado';
+  showToast('Recordatorio enviado a '+name);
+}
+function remindAll(){
+  ['remind-marcos','remind-pedro','remind-ana'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b){b.classList.add('sent');b.innerHTML='<i class="ti ti-check"></i> Enviado';}
+  });
+  showToast('Recordatorios enviados a todos');
+}
+
+// ── INSTALL BANNER ──
+function hideBanner(){document.getElementById('install-banner').style.display='none';}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+  document.getElementById('install-btn').textContent = 'Instalar app';
+});
+
+async function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === 'accepted') {
+      hideBanner();
+      showToast('¡Cuadrilla instalada!');
+    }
+  } else {
+    showToast('Usa el menú del navegador → "Añadir a inicio"');
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  hideBanner();
+  showToast('¡Cuadrilla instalada correctamente!');
+});
+
+// ── HANDLE STARTUP URL PARAMS ──
+const params = new URLSearchParams(location.search);
+if(params.get('action') === 'nuevo-gasto') openModal('gasto');
+if(params.get('action') === 'balances') navigate('balances');
+
+// ── SERVICE WORKER ──
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('[SW] Registrado:', reg.scope))
+      .catch(err => console.log('[SW] Error:', err));
+  });
+}
+</script>
+</body>
+</html>
